@@ -5,7 +5,19 @@
 <title>Paint Parade</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"/build/three.module.js"}}</script>
+<script>
+  // Strip the fragment before loading the game or requesting assets.
+  {
+    const params = new URLSearchParams(location.hash.slice(1))
+    if (params.has('token')) {
+      window.takePaintLaunch = () => params.get('token')
+      history.replaceState(null, '', location.pathname + location.search)
+    }
+    if (params.has('token') || new URLSearchParams(location.search).has('session'))
+      document.documentElement.classList.add('naka')
+  }
+</script>
+<script type="importmap">{"imports":{"three":"./build/three.module.js"}}</script>
 <body>
 <div id="hero"></div>
 <header>
@@ -28,6 +40,13 @@
 <div id="cards"></div>
 <button class="gold" id="choose">Select Arena</button>
 </dialog>
+<section class="panel" id="party" hidden>
+<small>PAINT PARADE · NAKA LITE</small>
+<h2 id="partyTitle" role="status">Connecting…</h2>
+<div id="partyList"></div>
+<p id="partyHint">Tap inside the game to enable sound and keyboard controls.</p>
+<button class="small leave">Back to Naka Lite</button>
+</section>
 <section class="panel" id="lobby" hidden>
 <small>Room Code</small>
 <div id="code"></div>

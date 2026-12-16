@@ -128,3 +128,8 @@ kbd{top:86%;font-size:clamp(10px,1.5vmin,15px)}
   #choose{margin-top:1em}
   #homeArena{font-size:12px}
 }
+.naka #home,.naka header,.naka #lobby,.naka #again,.naka #back,.naka .arenaSelect{display:none}
+#party small{color:#7545ba;letter-spacing:.06em}
+#party h2{margin:.55em 0}
+#partyHint{color:#66547d;font-size:.82em;text-align:center}
+.naka .leave{background:#ffd63e}

@@ -1,3 +1,4 @@
+import {sessionIdFromUrl,toPlatform} from './naka-kit.js'
 import {protocol,createDecoder,encodeMove} from './wire.js'
 import {Motion} from './motion.js'
 import {size,applyPaint} from './grid.js'
@@ -6,6 +7,36 @@ import {draw,loaded} from './render.js'
 import {colors,ink,hz,duration,playable,names,items,arenas} from './rules.js'
 const $=id=>document.getElementById(id)
 const show=(id,on)=>$(id).hidden=!on
+const session=sessionIdFromUrl()
+const platform=document.documentElement.classList.contains('naka')
+let launchToken=window.takePaintLaunch?.()
+delete window.takePaintLaunch
+const resumeKey='paint-parade:seat:'+session
+let resume,closed=false,notified=false
+if(platform){
+  try{resume=sessionStorage.getItem(resumeKey)}catch{}
+  show('party',true)
+  for(const b of document.querySelectorAll('.leave'))b.textContent='Back to Naka Lite'
+}
+function notifyReady(){
+  if(notified)return
+  notified=true
+  toPlatform({type:'ready'})
+}
+function partyStatus(title,hint){
+  show('party',true)
+  $('partyTitle').textContent=title
+  $('partyList').replaceChildren()
+  $('partyHint').textContent=hint
+}
+function stopParty(reason){
+  closed=true
+  launchToken=null
+  ws?.close()
+  reset()
+  notifyReady()
+  partyStatus(reason,'Return to your party to start a new match.')
+}
 const logoColors=['#ff4666','#32baff','#ffda28','#43df96','#be77ff','#ff8531']
 function word(str,y,size,spacing){
   return [...str].map((ch,i)=>'<text transform="translate('+(300+spacing*(i-(str.length-1)/2))+' '+(y+Math.abs(i-2)*3)+') rotate('+((i-2)*3)+')" font-size="'+size+'" fill="'+(y<180?'white':logoColors[i])+'">'+ch+'</text>').join('')
@@ -68,7 +99,7 @@ function enableAudio(){
   if(!window.AudioContext)return
   if(!audio){
     audio=new AudioContext()
-    fetch('/entertainer.mp3').then(r=>{
+    fetch('./entertainer.mp3').then(r=>{
       if(!r.ok)throw new Error('Music unavailable')
       return r.arrayBuffer()
     }).then(bytes=>audio.decodeAudioData(bytes)).then(buffer=>{
@@ -92,10 +123,12 @@ $('mute').onclick=$('sound').onclick=()=>{sound=!sound;icon();syncMusic()}
 $('help').onclick=()=>$('guide').showModal()
 for(const el of document.querySelectorAll('.close'))el.onclick=()=>el.closest('dialog').close()
 $('quit').onclick=()=>$('confirm').showModal()
-const invite=new URLSearchParams(location.search).get('room')
+const invite=!platform&&new URLSearchParams(location.search).get('room')
 if(invite)$('pin').value=invite.slice(0,6)
-$('nick').value=localStorage.paintName||''
-let preferred=Object.hasOwn(arenas,localStorage.paintArena)?localStorage.paintArena:'square'
+let prefs={}
+if(!platform)try{prefs=window.localStorage}catch{}
+$('nick').value=prefs.paintName||''
+let preferred=Object.hasOwn(arenas,prefs.paintArena)?prefs.paintArena:'square'
 let pending=preferred
 const picker=$('picker')
 const currentArena=()=>room?.arena??preferred
@@ -140,15 +173,15 @@ for(const button of document.querySelectorAll('.arenaSelect')){
 $('choose').onclick=()=>{
   if(room)send('arena',{arena:pending})
   preferred=pending
-  localStorage.paintArena=pending
+  prefs.paintArena=pending
   picker.close()
   reflectArena()
 }
 reflectArena()
 function enter(join,quick=false){
   show("toast",false)
-  localStorage.paintName=$('nick').value.trim()
-  send(join?'join':'create',{name:localStorage.paintName,quick,arena:preferred,code:$('pin').value})
+  prefs.paintName=$('nick').value.trim()
+  send(join?'join':'create',{name:prefs.paintName,quick,arena:preferred,code:$('pin').value})
 }
 $('create').onclick=()=>enter(false)
 $('quick').onclick=()=>enter(false,true)
@@ -175,9 +208,14 @@ function reset(){
   for(const id of ['lobby','arena','results'])show(id,false)
   show('home',true);show('hero',true);document.querySelector('header').hidden=false
   document.querySelectorAll('dialog').forEach(d=>d.close())
-  history.replaceState({},'','/')
+  if(!platform)history.replaceState({},'',new URL('./',location.href))
 }
-for(const b of document.querySelectorAll('.leave'))b.onclick=()=>{send('leave');reset()}
+for(const b of document.querySelectorAll('.leave'))b.onclick=()=>{
+  if(!platform){send('leave');reset();return}
+  if(ws?.readyState===WebSocket.OPEN)send('leave')
+  stopParty('You left the match.')
+  toPlatform({type:'leave'})
+}
 const pct=p=>(100*p.score/playable.length).toFixed(1)+'%'
 function row(p,right){
   const line=document.createElement('div')
@@ -188,9 +226,22 @@ function row(p,right){
   line.children[2].textContent=right
   return line
 }
-const host=()=>room.id===room.list[0].id
+const host=()=>!platform&&room.id===room.list[0].id
 function lobby(r){
   room=r
+  if(platform){
+    show('home',false)
+    show('party',!r.playing)
+    show('hero',!r.playing)
+    show('arena',r.playing)
+    if(!r.playing){
+      const online=r.list.filter(p=>p.online).length
+      partyStatus('Waiting for players · '+online+'/'+r.list.length,
+        arenas[r.arena].name+' · The match starts automatically. Tap here to enable sound and controls.')
+      $('partyList').replaceChildren(...r.list.map(p=>row(p,p.online?'Ready':'Joining…')))
+    }
+    return
+  }
   reflectArena()
   show('home',false);show('hero',!r.playing);show('lobby',!r.playing)
   show('arena',r.playing);document.querySelector('header').hidden=r.playing
@@ -198,7 +249,7 @@ function lobby(r){
   state=null;stopMusic();show('results',false)
   $('code').textContent=r.code
   const origin=['localhost','127.0.0.1'].includes(location.hostname)&&r.base?r.base:location.origin
-  $('url').value=origin+'/?room='+r.code
+  $('url').value=origin+new URL('./',location.href).pathname+'?room='+r.code
   $('roster').replaceChildren(...r.list.map((p,i)=>row(p,(i?'':'★ ')+names[p.id])))
   $('fill').checked=r.fill;$('fill').disabled=!host()
   $('start').disabled=!host()
@@ -285,25 +336,54 @@ function game(s){
     }
   }
   if(s.done){
+    if(platform){
+      closed=true
+      try{sessionStorage.removeItem(resumeKey)}catch{}
+      toPlatform({type:'ended'})
+    }
     tone(960,.7)
     s.finishTime=performance.now()
     setTimeout(()=>{if(state===s)results()},1550)
   }
 }
 function connect(){
+  if(closed)return
+  if(platform&&(!session||(!launchToken&&!resume)))return stopParty('This launch link is incomplete.')
   const decode=createDecoder()
-  ws=new WebSocket(location.origin.replace(/^http/,'ws'),protocol)
-  ws.binaryType='arraybuffer'
-  ws.onopen=()=>{if(invite&&!ready){joinDialog();ready=true}}
-  ws.onclose=()=>{reset();toast('Connection lost. Reconnecting…');setTimeout(connect,1800)}
-  ws.onmessage=e=>{
+  const url=new URL(platform?'./ws/naka':'./',location.href)
+  url.protocol=location.protocol==='https:'?'wss:':'ws:'
+  const socket=ws=new WebSocket(url,protocol)
+  socket.binaryType='arraybuffer'
+  socket.onopen=async()=>{
+    if(platform){
+      await loaded
+      if(socket!==ws||closed||socket.readyState!==WebSocket.OPEN)return
+      notifyReady()
+      send('launch',launchToken?{session,token:launchToken}:{session,resume})
+    }else if(invite&&!ready){joinDialog();ready=true}
+  }
+  socket.onclose=e=>{
+    if(closed||socket!==ws)return
+    if(platform&&[4001,4003].includes(e.code))return stopParty('This seat is no longer available.')
+    reset()
+    if(platform)partyStatus('Reconnecting…','Trying to rejoin your seat.')
+    else toast('Connection lost. Reconnecting…')
+    setTimeout(connect,platform?850:1800)
+  }
+  socket.onmessage=e=>{
+    if(closed||socket!==ws)return
     const m=typeof e.data==='string'?JSON.parse(e.data):decode(e.data)
+    if(m.type==='nakaError')return stopParty(m.message)
+    if(m.type==='seat'&&platform){
+      launchToken=null
+      resume=m.resume
+      try{sessionStorage.setItem(resumeKey,resume)}catch{}
+    }
     if(m.type==='room')lobby(m)
     if(m.type==='game')game(m)
     if(m.type==='error')toast(m.message)
   }
 }
-connect()
 loaded.then(ok=>{if(!ok)toast('Couldn’t load 3D models. Switching to 2D.')})
 let lastX=0,lastY=0,lastMove=-Infinity,pendingMove
 function resetInput(){
@@ -363,3 +443,4 @@ function frame(time){
   draw(motion.frame(time),room.id,time)
   frameId=requestAnimationFrame(frame)
 }
+connect()

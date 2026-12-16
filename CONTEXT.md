@@ -2,7 +2,7 @@
 
 บันทึกส่งต่องาน ณ 16 ธันวาคม 2026 ใน workspace `GAME-NAKA-LITE/games/paint-parade/` ใช้ภาษาไทยคุยกับผู้ใช้
 
-**สถานะล่าสุด** มี [เกมทดลองบนเว็บและคู่มือเปิดห้อง](README.md) แล้ว ใช้ npm start ในโฟลเดอร์นี้ เล่นกับเพื่อนใน LAN 2–6 คน หรือเติมบอต 60 วินาทีต่อรอบ มีทับสี ชน บูสต์ สปริง น้ำล้างสี สรุปผลและเล่นซ้ำ ยังไม่เชื่อม Naka Lite หรือ deploy สาธารณะ
+**สถานะล่าสุด** มี [เกมทดลองบนเว็บและคู่มือเปิดห้อง](README.md) แล้ว ใช้ npm start ในโฟลเดอร์นี้ เล่นกับเพื่อนใน LAN 2–6 คน หรือเติมบอต 60 วินาทีต่อรอบ มีทับสี ชน บูสต์ สปริง น้ำล้างสี สรุปผลและเล่นซ้ำ เพิ่มโหมด Naka Lite พร้อมทดสอบกับ API จำลองแล้ว ยังต้องยืนยันบน UAT จริง
 
 UI ทั้งหมดเป็นภาษาอังกฤษ เกมมีแรงเฉื่อย ดริฟต์ แรงกระแทกและไอเทม 8 แบบแล้ว ดูกติกาปัจจุบันใน README.md กด E หรือแตะช่องไอเทมเพื่อใช้ Space สำหรับบูสต์ เซิร์ฟเวอร์คำนวณสถานะใน match.js และ powers.js ส่ง events ผ่าน WebSocket ไปให้ web/fx.js วาดเอฟเฟกต์และสร้างเสียงด้วย Web Audio ส่วน web/render.js ใช้คลิป Drive, TurnLeft, TurnRight, Jump และ Celebrate โดยตัดแทร็ก Root และล้อออกเพื่อควบคุมตามฟิสิกส์ พร้อมผสมสีหน้าหลังอัปเดต mixer
 
@@ -146,3 +146,6 @@ The browser negotiates WebSocket subprotocol paint-v1. Lobby commands and room m
 broadcast.js skips intermediate sends on a backed-up socket and computes its next paint patch against its last queued board. The final frame is always queued. Transient cosmetic effects on skipped ticks may be missed. Motion handles grouped deliveries without building a playback queue. Continuous touch steering is capped at twice the simulation frequency, while stop, boost, item and keyboard changes are immediate.
 
 On a running local server use node tools/network-check.js to compare one JSON and five binary players for 180 live ticks. The reported bytes exclude framing and transport overhead. node tools/room-check.js tests binary rematches, node tools/six-check.js tests legacy compatibility. The network-check --legacy flag uses JSON for all six.
+
+### Naka Lite
+Use the [game spec](docs/GAME-SPEC.md) and README for setup. The platform channel uses the existing binary protocol at ./ws/naka. Room codes remain isolated on the standalone channel. Server code is under naka/, adapted from the workspace Game Kit. Test with npm test and tools/naka-smoke.js. Public hosting, key provisioning and a real UAT launch remain separate from local testing.

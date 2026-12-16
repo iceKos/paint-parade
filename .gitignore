@@ -2,3 +2,8 @@ node_modules/
 output/
 web/*.png
 .DS_Store
+.env
+.env.*
+!.env.example
+.naka-data/
+.naka-pending.json*

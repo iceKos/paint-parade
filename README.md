@@ -52,3 +52,15 @@
 ### หัวฉีดน้ำ
 
 หัวฉีดด้านขวาเตือนด้วยแสงฟ้าบนช่องที่จะถูกล้าง 2 วินาที สายน้ำเริ่มออกก่อนล้างสี 0.4 วินาทีเพื่อให้ปลายน้ำกระทบพื้นตรงกับวินาทีที่ 13, 28, 43 และ 58 ของรอบ โมเดล 3D ใน art/models/Fountain.glb ใช้คลิปแรงดันจาก Blender ส่วน web/render.js อ่านจุด Outlet ตอนน้ำแต่ละส่วนออกจากปากท่อและแปลงผ่านกล้องเดียวกับรถ เอฟเฟกต์วาดบนชั้นพื้นใต้รถและกล่องไอเทม เสียงน้ำใน web/fx.js เปิดปิดด้วยปุ่มเสียงในเกม
+
+## Naka Lite
+
+ดู [สเปกสำหรับลงทะเบียนเกม](docs/GAME-SPEC.md) และ [.env.example](.env.example) โหมด LAN และ Practice เปิดตามเดิมเมื่อไม่ได้ตั้งค่าแพลตฟอร์ม ห้องจาก Naka Lite แยกจากห้อง LAN ไม่มีรหัสเชิญ โฮสต์ บอต หรือปุ่มเล่นซ้ำ
+
+1. ใช้ Node.js 22 ขึ้นไป รัน `npm ci` แล้ว `npm start` ไม่มีขั้นตอน build ใช้เซิร์ฟเวอร์หนึ่งโปรเซส รองรับ HTTPS และ WebSocket ผ่าน reverse proxy ที่ส่งต่อ Upgrade และ Host
+2. ตั้ง `PLATFORM=naka`, `NAKA_API_URL=https://naka-lite-api.naka.bot/api` สำหรับ UAT และ `NAKA_SERVER_KEY` ของ Paint Parade ใน secret settings ของโฮสต์ ระบุ `PUBLIC_URL` เป็น URL สาธารณะของเกมเมื่อ proxy เปลี่ยน Host ถ้าลองในเครื่องใช้ `node --env-file=.env server.js` อย่าใส่คีย์ใน Git, หน้าเว็บ หรือแชต
+3. ชี้ `NAKA_PENDING_FILE` ไปยังไฟล์บนดิสก์ถาวร เช่น `/data/naka-pending.json` โดยค่าเริ่มต้นใช้ `DATA_DIR/pending.json` หรือ `.naka-data/pending.json` เซิร์ฟเวอร์ส่งผลซ้ำหลัง 1, 3 และ 10 วินาที แล้วตรวจคิวทุกนาทีและเมื่อเริ่มระบบ
+4. ตรวจ `/healthz` ว่า platform เป็น naka แล้วตั้ง Game address ใน Admin ให้ชี้หน้าเกม HTTPS ลงท้ายด้วย / ค่า slug เริ่มต้นคือ `paint-parade` ปรับด้วย `NAKA_GAME_SLUG` ให้ตรงกับ Admin กรณีใช้ gateway ใต้ subpath ให้ตัด prefix ก่อนส่งต่อเข้า Node
+5. เปิดผ่าน party ด้วย URL รูปแบบ `?session=<id>#token=<jwt>` จาก Naka Lite เท่านั้น ห้ามเก็บ URL จริงใน log การเปิดหน้าเกมเปล่าจะเป็น LAN แยกจากผลรางวัล
+
+ใช้ `npm test` ตรวจตรรกะ และ `node tools/naka-smoke.js` ทดสอบ iframe เต็มรอบด้วย API จำลองบนเครื่อง ต้องมี Playwright และ Chrome สำหรับ smoke test เท่านั้น โหมดจำลองไม่ใช้คีย์จริง

@@ -1,7 +1,7 @@
 import {tracePaint,width,height,subdivision,size} from './grid.js'
 import {ground,overlay} from './fx.js'
 import * as T from 'three'
-import {GLTFLoader} from '/examples/jsm/loaders/GLTFLoader.js'
+import {GLTFLoader} from './examples/jsm/loaders/GLTFLoader.js'
 import {names,colors,ink,floorTiles,wetTiles,hz,spring,eruption,candyPads} from './rules.js'
 const floor=document.querySelector('#floor').getContext('2d')
 const shadows=document.querySelector('#shadows').getContext('2d')
@@ -32,7 +32,7 @@ scene.add(sun,new T.HemisphereLight(0xfffaff,0xffdbbf,2.1))
 let renderer,actors=[],lastBoard=null,previous=0,particles=[]
 const loader=new GLTFLoader()
 export const loaded=Promise.all(names.map(async(n,i)=>{
-  const g=await loader.loadAsync('/'+n+'.glb')
+  const g=await loader.loadAsync('./'+n+'.glb')
   const model=g.scene
   // Root movement belongs to the simulation, not the baked turn/jump clips.
   for(const clip of g.animations)clip.tracks=clip.tracks.filter(t=>!t.name.startsWith('Root.')&&!/^(Wheel[LR]|Roller)\./.test(t.name))
@@ -59,7 +59,7 @@ export const loaded=Promise.all(names.map(async(n,i)=>{
 }).catch(e=>{console.warn(e);return false})
 // Shared geometry, separate mixers so neighboring gifts don't jump in unison.
 let platform
-loader.load('/SpringPad.glb',g=>{
+loader.load('./SpringPad.glb',g=>{
   const root=g.scene
   root.position.set(spring.x,0,spring.y)
   const mixer=new T.AnimationMixer(root)
@@ -151,7 +151,7 @@ function jumpTrail(s,p,h){
 const parcels=[]
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 let parcelAsset
-loader.load('/ItemBox.glb',g=>{
+loader.load('./ItemBox.glb',g=>{
   parcelAsset=g
 },undefined,e=>console.warn('Using flat gift icons',e))
 
@@ -320,7 +320,7 @@ function paint({board,paintVersion}){
 let pump
 const pumpBase=[9.963,-.217]
 const restTip=[pumpBase[0]-.541,pumpBase[1],1.018]
-loader.load('/Fountain.glb',g=>{
+loader.load('./Fountain.glb',g=>{
   const root=g.scene
   root.position.set(pumpBase[0],0,pumpBase[1])
   const mixer=new T.AnimationMixer(root)
@@ -598,8 +598,8 @@ let volcano
 const field=document.querySelector('#field')
 async function loadVolcano(){
   const base=new Image()
-  base.src='/volcano-base.webp'
-  const [g]=await Promise.all([loader.loadAsync('/Volcano.glb'),base.decode()])
+  base.src='./volcano-base.webp'
+  const [g]=await Promise.all([loader.loadAsync('./Volcano.glb'),base.decode()])
   const root=g.scene,mixer=new T.AnimationMixer(root)
   mixer.clipAction(g.animations[0]).play()
   root.visible=false
@@ -616,7 +616,7 @@ idlePads.visible=false
 scene.add(idlePads)
 const instanceMatrix=new T.Matrix4()
 let instancedTick
-loader.load('/CandyPad.glb',g=>{
+loader.load('./CandyPad.glb',g=>{
   for(const [x,y] of candyPads){
     const root=g.scene.clone()
     root.position.set(x,0,y)
@@ -724,7 +724,7 @@ function arenaEffects(s){
   const active=s.arena==='lava'&&!!renderer&&!!volcano
   if(volcano&&volcano.root.visible!==active){
     volcano.root.visible=active
-    if(active)field.style.setProperty('--scene','url(/volcano-base.webp)')
+    if(active)field.style.setProperty('--scene','url(./volcano-base.webp)')
     else field.style.removeProperty('--scene')
   }
   if(pump)pump.root.visible=s.arena==='square'
