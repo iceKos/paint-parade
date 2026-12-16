@@ -1,0 +1,4 @@
+node_modules/
+output/
+web/*.png
+.DS_Store

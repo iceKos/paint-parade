@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Paint Parade</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"/build/three.module.js"}}</script>
+<body>
+<div id="hero"></div>
+<header>
+<button id="sound" class="circle" aria-label="Toggle sound"></button>
+<button id="help" class="circle" aria-label="How to Play">?</button>
+</header>
+<main id="home">
+<div id="logo"></div>
+<div class="controls">
+<label class="name"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="5"/><path d="M3 22v-3a9 6 0 0 1 18 0v3"/></svg><input maxlength="14" id="nick" placeholder="Your nickname" autocomplete="off" aria-label="Nickname"><span>✎</span></label>
+<button class="gold" id="create"><span>＋</span> Create Room</button>
+<button class="blue" id="join">Join Room <span>➜</span></button>
+<button class="small" id="quick">▶　Practice with Bots</button>
+</div>
+</main>
+<button class="arenaSelect" id="homeArena"></button>
+<dialog id="picker" class="panel" aria-labelledby="pickerTitle">
+<button class="circle close" aria-label="Close arena selection">×</button>
+<h2 id="pickerTitle">Choose Your Arena</h2>
+<div id="cards"></div>
+<button class="gold" id="choose">Select Arena</button>
+</dialog>
+<section class="panel" id="lobby" hidden>
+<small>Room Code</small>
+<div id="code"></div>
+<button id="share" class="blue">Copy Invite Link</button>
+<input id="url" readonly aria-label="Invite link">
+<button class="arenaSelect"></button><div id="lobbyHint"></div>
+<div id="roster"></div>
+<label id="fillLabel"><input type="checkbox" id="fill"> Fill empty slots with bots</label>
+<button id="start" class="gold">Start Game</button>
+<button class="small leave">Leave Room</button>
+</section>
+<div id="arena" hidden>
+<div id="field">
+<canvas id="floor" width="1600" height="900"></canvas>
+<canvas id="shadows" width="1600" height="900"></canvas>
+<canvas id="cars"></canvas>
+<canvas id="labels" width="1600" height="900"></canvas>
+<div id="hud"></div>
+<div id="count"></div>
+</div>
+<div id="status"></div>
+<button id="use" aria-label="Use item" disabled><span id="itemIcon">?</span><kbd>E</kbd><span id="itemName">No Item</span></button>
+<div id="stick"><i></i></div>
+<button id="dash" aria-label="Boost" class="gold"><span id="bolt">⚡</span><kbd>Space</kbd></button>
+<button id="mute" class="circle" aria-label="Toggle sound"></button>
+<button id="quit" class="circle" aria-label="Leave match">×</button>
+<div id="rotate">Rotate your device for a larger view</div>
+</div>
+<section class="panel" id="results" hidden>
+<small id="winnerTitle">🏆　Winner</small>
+<h1 id="winner"></h1><div id="ranking"></div>
+<button class="arenaSelect"></button>
+<button id="again" class="gold">Play Again</button>
+<button id="back" class="blue">Back to Lobby</button>
+<button class="small leave">Leave Room</button>
+</section>
+<dialog id="joinBox" class="panel">
+<form id="joinForm"><h2>Join Room</h2><input id="guest" maxlength="14" placeholder="Your nickname" aria-label="Guest nickname"><input id="pin" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" placeholder="6-digit code"><button class="gold">Join</button><button type="button" class="small close">Cancel</button></form>
+</dialog>
+<dialog id="guide" class="panel">
+<h2>How to Play</h2>
+<p>Paint the most tiles in 60 seconds to win. Steal tiles by painting over your friends’ colors. Tied players share the win.</p>
+<p><b>Drive</b> with WASD or the arrow keys. On mobile, drag on the left side of the screen.</p>
+<p><b>Boost</b> with Space or tap ⚡ to knock rivals away and paint a wider trail. Boost recharges in 4 seconds.</p>
+<p><b>Items</b> — Drive through a purple gift box to collect one item. Press <b>E</b> or tap its icon to use it. A star by a name means that driver has an item.</p>
+<details><summary>All 8 items</summary><div id="itemGuide"></div></details>
+<p>Drive onto the green spring pad. It compresses, then launches you forward. Painting resumes when you land. Each arena has its own rules. Select an arena before creating a room or practicing with bots. The host can switch arenas between rounds.</p>
+<button class="gold close">Got It</button>
+</dialog>
+<dialog class="panel" id="confirm"><h2>Leave the match?</h2><button class="gold close">Keep Playing</button><button class="small leave">Leave Room</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body></html>

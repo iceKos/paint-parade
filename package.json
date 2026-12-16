@@ -1,0 +1,7 @@
+{
+  "name": "paint-parade",
+  "type": "module",
+  "private": true,
+  "scripts": {"start":"node server.js","test":"node --test"},
+  "dependencies": {"three":"0.170.0","ws":"8.21.0"}
+}
