@@ -3,7 +3,7 @@ import {readFile,stat} from 'node:fs/promises'
 import {gzip} from 'node:zlib'
 import {promisify} from 'node:util'
 import {networkInterfaces} from 'node:os'
-import {randomInt} from 'node:crypto'
+import {createHash,randomInt} from 'node:crypto'
 import {WebSocketServer} from 'ws'
 import {protocol,decodeMove} from './web/wire.js'
 import {broadcast} from './broadcast.js'
@@ -21,11 +21,21 @@ const base=lan?'http://'+lan+':'+port:''
 const routes=new Map(['index.html','style.css','app.js','naka-kit.js','entertainer.mp3','render.js','fx.js','rules.js','grid.js','wire.js','motion.js','square.webp','start.webp','lava.webp','volcano-base.webp','candy.webp'].map(f=>['/'+f,'web/'+f]))
 for(const n of [...names,'ItemBox','SpringPad','Fountain','Volcano','CandyPad'])routes.set('/'+n+'.glb','art/models/'+n+'.glb')
 for(const f of ['build/three.module.js','examples/jsm/loaders/GLTFLoader.js','examples/jsm/utils/BufferGeometryUtils.js'])routes.set('/'+f,'node_modules/three/'+f)
+// A versioned directory keeps relative imports and media on the same release.
+const release=createHash('sha256')
+for(const [path,file] of routes){
+  if(path==='/index.html')continue
+  const data=await readFile(new URL(file,import.meta.url))
+  release.update(JSON.stringify([path,data.length])).update(data)
+}
+const assetPrefix='/assets/'+release.digest('hex').slice(0,20)
+const html=Buffer.from((await readFile(new URL('web/index.html',import.meta.url),'utf8')).replaceAll('__ASSET_ROOT__','.'+assetPrefix))
 const mime={mp3:'audio/mpeg',html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',glb:'model/gltf-binary',webp:'image/webp'}
 // One entry per whitelisted asset. Share asynchronous compression across clients.
 const compress=promisify(gzip)
 const compressed=new Map()
 async function asset(file,gz){
+  if(file==='web/index.html')return gz?compressedHtml:html
   const url=new URL(file,import.meta.url)
   if(!gz)return readFile(url)
   const {mtimeMs,size}=await stat(url)
@@ -40,16 +50,21 @@ async function asset(file,gz){
     throw error
   }
 }
+const compressedHtml=await compress(html,{level:4})
 const server=createServer(async(req,res)=>{
   const path=req.url.split('?')[0]
   if(path==='/healthz'){
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
     return res.end(JSON.stringify({ok:true,platform:naka?'naka':'standalone'}))
   }
-  const file=routes.get(path==='/'?'/index.html':path)
+  const versioned=path.startsWith(assetPrefix+'/')
+  const route=versioned?path.slice(assetPrefix.length):path==='/'?'/index.html':path
+  const file=versioned&&route==='/index.html'?undefined:routes.get(route)
   if(file)try{
     const ext=file.split('.').pop()
-    const headers={'Content-Type':mime[ext],'Cache-Control':/glb|webp|mp3/.test(ext)?'public, max-age=3600':'no-cache'}
+    const cacheControl=ext==='html'?'no-store':versioned?'public, max-age=31536000, immutable'
+      :['glb','webp','mp3'].includes(ext)?'public, max-age=3600':'no-cache'
+    const headers={'Content-Type':mime[ext],'Cache-Control':cacheControl}
     const canCompress=['js','css','glb','html'].includes(ext)
     const gz=canCompress&&(req.headers['accept-encoding']||'').split(',').some(token=>{
       const [name,quality]=token.trim().toLowerCase().split(';')
@@ -62,7 +77,7 @@ const server=createServer(async(req,res)=>{
     res.writeHead(200,headers)
     return res.end(data)
   }catch{}
-  res.writeHead(404).end()
+  res.writeHead(404,{'Cache-Control':'no-store'}).end()
 })
 const validArena=value=>typeof value==='string'&&Object.hasOwn(arenas,value)
 const rooms=new Map()

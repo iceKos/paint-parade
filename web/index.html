@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Paint Parade</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="__ASSET_ROOT__/style.css">
 <script>
   // Strip the fragment before loading the game or requesting assets.
   {
@@ -17,7 +17,7 @@
       document.documentElement.classList.add('naka')
   }
 </script>
-<script type="importmap">{"imports":{"three":"./build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"__ASSET_ROOT__/build/three.module.js"}}</script>
 <body>
 <div id="hero"></div>
 <header>
@@ -106,5 +106,5 @@
 </dialog>
 <dialog class="panel" id="confirm"><h2>Leave the match?</h2><button class="gold close">Keep Playing</button><button class="small leave">Leave Room</button></dialog>
 <div id="toast" role="status" hidden></div>
-<script type="module" src="app.js"></script>
+<script type="module" src="__ASSET_ROOT__/app.js"></script>
 </body></html>

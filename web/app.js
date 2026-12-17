@@ -6,6 +6,7 @@ import {receive,cue} from './fx.js'
 import {draw,loaded} from './render.js'
 import {colors,ink,hz,duration,playable,names,items,arenas} from './rules.js'
 const $=id=>document.getElementById(id)
+const assetUrl=path=>new URL(path,import.meta.url).href
 const show=(id,on)=>$(id).hidden=!on
 const session=sessionIdFromUrl()
 const platform=document.documentElement.classList.contains('naka')
@@ -99,7 +100,7 @@ function enableAudio(){
   if(!window.AudioContext)return
   if(!audio){
     audio=new AudioContext()
-    fetch('./entertainer.mp3').then(r=>{
+    fetch(assetUrl('entertainer.mp3')).then(r=>{
       if(!r.ok)throw new Error('Music unavailable')
       return r.arrayBuffer()
     }).then(bytes=>audio.decodeAudioData(bytes)).then(buffer=>{
@@ -136,7 +137,7 @@ const cardButtons=[]
 function reflectArena(){
   const id=currentArena(),level=arenas[id]
   for(const button of document.querySelectorAll('.arenaSelect')){
-    button.querySelector('img').src=level.image
+    button.querySelector('img').src=assetUrl(level.image)
     button.querySelector('b').textContent=level.name
     const solo=!room||room.list.length===1
     button.hidden=!solo
@@ -157,7 +158,7 @@ for(const [id,level] of Object.entries(arenas)){
   card.className='arenaCard'
   card.dataset.id=id
   card.innerHTML='<img alt=""><span class="check">✓</span><b></b><span class="detail"></span>'
-  card.querySelector('img').src=level.image
+  card.querySelector('img').src=assetUrl(level.image)
   card.querySelector('b').textContent=level.name
   card.querySelector('.detail').textContent=level.rule
   card.onclick=()=>selectCard(id)
@@ -239,7 +240,7 @@ for(const [id,arena] of Object.entries(arenas)){
   card.dataset.id=id
   card.className='ballotCard'
   card.innerHTML='<img alt=""><span class="pickTag"></span><strong></strong><span class="voteRule"></span><span class="voters"></span>'
-  card.querySelector('img').src=arena.image
+  card.querySelector('img').src=assetUrl(arena.image)
   card.querySelector('strong').textContent=arena.name
   card.querySelector('.voteRule').textContent=voteDetails[id]
   card.onclick=()=>{if(room?.vote&&!room.vote.winner)send('vote',{arena:id})}
@@ -371,7 +372,7 @@ function game(s){
     resetInput()
     show('results',false)
     picker.close()
-    $('arena').style.setProperty('--scene','url("'+arenas[s.arena].image+'")')
+    $('arena').style.setProperty('--scene','url("'+assetUrl(arenas[s.arena].image)+'")')
     keys.clear();stick=null;lastCd=lastTime=undefined
     const pills=s.cars.map(p=>{
       const el=document.createElement('div');el.id='score'+p.id

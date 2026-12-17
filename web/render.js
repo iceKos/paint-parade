@@ -3,6 +3,7 @@ import {ground,overlay} from './fx.js'
 import * as T from 'three'
 import {GLTFLoader} from './examples/jsm/loaders/GLTFLoader.js'
 import {names,colors,ink,floorTiles,wetTiles,hz,spring,eruption,candyPads} from './rules.js'
+const volcanoBaseUrl=new URL('volcano-base.webp',import.meta.url).href
 const floor=document.querySelector('#floor').getContext('2d')
 const shadows=document.querySelector('#shadows').getContext('2d')
 const labels=document.querySelector('#labels').getContext('2d')
@@ -30,7 +31,7 @@ const sun=new T.DirectionalLight(0xfff4d6,3.15)
 sun.position.set(-4,8,5)
 scene.add(sun,new T.HemisphereLight(0xfffaff,0xffdbbf,2.1))
 let renderer,actors=[],lastBoard=null,previous=0,particles=[]
-const loader=new GLTFLoader()
+const loader=new GLTFLoader().setPath(new URL('./',import.meta.url).href)
 export const loaded=Promise.all(names.map(async(n,i)=>{
   const g=await loader.loadAsync('./'+n+'.glb')
   const model=g.scene
@@ -598,7 +599,7 @@ let volcano
 const field=document.querySelector('#field')
 async function loadVolcano(){
   const base=new Image()
-  base.src='./volcano-base.webp'
+  base.src=volcanoBaseUrl
   const [g]=await Promise.all([loader.loadAsync('./Volcano.glb'),base.decode()])
   const root=g.scene,mixer=new T.AnimationMixer(root)
   mixer.clipAction(g.animations[0]).play()
@@ -724,7 +725,7 @@ function arenaEffects(s){
   const active=s.arena==='lava'&&!!renderer&&!!volcano
   if(volcano&&volcano.root.visible!==active){
     volcano.root.visible=active
-    if(active)field.style.setProperty('--scene','url(./volcano-base.webp)')
+    if(active)field.style.setProperty('--scene','url("'+volcanoBaseUrl+'")')
     else field.style.removeProperty('--scene')
   }
   if(pump)pump.root.visible=s.arena==='square'
