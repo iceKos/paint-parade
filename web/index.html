@@ -58,6 +58,14 @@
 <button id="start" class="gold">Start Game</button>
 <button class="small leave">Leave Room</button>
 </section>
+<section id="ballot" aria-labelledby="voteTitle" hidden>
+<div class="voteSheet">
+  <div class="voteTop"><span id="voteStatus" role="status"></span><div id="voteTime"><b id="voteClock"></b></div></div>
+  <h1 id="voteTitle" tabindex="-1">Vote for an arena</h1>
+  <div id="ballotCards"></div>
+  <div id="voteBottom"><span id="voteHelp"></span><button class="leave">Leave</button></div>
+</div>
+</section>
 <div id="arena" hidden>
 <div id="field">
 <canvas id="floor" width="1600" height="900"></canvas>
@@ -88,12 +96,12 @@
 </dialog>
 <dialog id="guide" class="panel">
 <h2>How to Play</h2>
-<p>Paint the most tiles in 60 seconds to win. Steal tiles by painting over your friends’ colors. Tied players share the win.</p>
+<p>Paint the most tiles in 2 minutes to win. Steal tiles by painting over your friends’ colors. Tied players share the win.</p>
 <p><b>Drive</b> with WASD or the arrow keys. On mobile, drag on the left side of the screen.</p>
 <p><b>Boost</b> with Space or tap ⚡ to knock rivals away and paint a wider trail. Boost recharges in 4 seconds.</p>
 <p><b>Items</b> — Drive through a purple gift box to collect one item. Press <b>E</b> or tap its icon to use it. A star by a name means that driver has an item.</p>
 <details><summary>All 8 items</summary><div id="itemGuide"></div></details>
-<p>Drive onto the green spring pad. It compresses, then launches you forward. Painting resumes when you land. Each arena has its own rules. Select an arena before creating a room or practicing with bots. The host can switch arenas between rounds.</p>
+<p>Drive onto the green spring pad. It compresses, then launches you forward. Painting resumes when you land. Each arena has its own rules. Vote for an arena before each multiplayer round. In practice, choose your own arena.</p>
 <button class="gold close">Got It</button>
 </dialog>
 <dialog class="panel" id="confirm"><h2>Leave the match?</h2><button class="gold close">Keep Playing</button><button class="small leave">Leave Room</button></dialog>

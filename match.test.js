@@ -2,7 +2,7 @@ import {area} from './web/grid.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from './match.js'
-import {hz,playable,wet,spring} from './web/rules.js'
+import {hz,duration,playable,wet,spring} from './web/rules.js'
 function duel(){
   const m=new Match([{id:0},{id:1}],false)
   m.tick=0
@@ -40,9 +40,12 @@ test('water clears only targeted cells, spring skips paint',()=>{
   assert.equal(m.cars[0].score,0)
   assert.equal(m.cars[1].score,playable.length-wet.length)
 })
-test('six drivers finish after countdown + 60s and scores sum to painted area',()=>{
+test('six drivers finish after countdown + 120s and scores sum to painted area',()=>{
   const m=new Match([{id:0}],true)
-  for(let i=0;i<63*hz;i++)m.advance(new Map())
+  assert.equal(duration,120)
+  for(let i=0;i<(duration+3)*hz-1;i++)m.advance(new Map())
+  assert(!m.snapshot().done)
+  m.advance(new Map())
   assert(m.snapshot().done)
   assert.equal(m.cars.length,6)
   assert.equal(m.cars.reduce((sum,p)=>sum+p.score,0),m.board.filter(Boolean).length)

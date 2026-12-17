@@ -14,6 +14,7 @@ const players=Array.from({length:6},(_,i)=>{
   const p={ws,board,bytes:0,binary,send:m=>ws.send(JSON.stringify(m))}
   ws.on('message',(data,isBinary)=>{
     const m=isBinary?decoder(data):JSON.parse(data)
+    if(m.vote&&!m.vote.choices[m.id])p.send({type:'vote',arena:'square'})
     if(m.type!=='game')return
     assert.equal(isBinary,binary)
     if(m.clearPaint)board.fill(0)
@@ -37,7 +38,7 @@ const players=Array.from({length:6},(_,i)=>{
   p.done=new Promise(resolve=>p.finish=resolve)
   return p
 })
-const timeout=setTimeout(()=>{throw Error('Network check timed out')},20000)
+const timeout=setTimeout(()=>{throw Error('Network check timed out')},35000)
 await Promise.all(players.map(p=>once(p.ws,'open')))
 const [host]=players
 host.send({type:'create',name:'Tester'})

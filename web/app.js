@@ -138,11 +138,13 @@ function reflectArena(){
   for(const button of document.querySelectorAll('.arenaSelect')){
     button.querySelector('img').src=level.image
     button.querySelector('b').textContent=level.name
+    const solo=!room||room.list.length===1
+    button.hidden=!solo
     const canChoose=!room||host()
     button.querySelector('small').textContent=canChoose?'CHOOSE ARENA':'HOST’S ARENA'
     button.disabled=!canChoose
   }
-  $('lobbyHint').textContent=level.rule
+  $('lobbyHint').textContent=room?.list.length>1?'Everyone votes for the arena before each round.':level.rule
   show('homeArena',!room)
 }
 function selectCard(id){
@@ -203,6 +205,7 @@ $('share').onclick=async()=>{
   toast('Invite link copied!')
 }
 function reset(){
+  hideVote()
   resetInput()
   room=state=null;stopMusic();reflectArena();keys.clear();stick=null
   for(const id of ['lobby','arena','results'])show(id,false)
@@ -227,8 +230,77 @@ function row(p,right){
   return line
 }
 const host=()=>!platform&&room.id===room.list[0].id
+// The server owns the deadline and the winning arena. Send only a player's choice.
+let voteTimer
+const voteCards=new Map()
+const voteDetails={square:'Dodge the fountain',lava:'Escape the lava',candy:'Ride the speed strips'}
+for(const [id,arena] of Object.entries(arenas)){
+  const card=document.createElement('button')
+  card.dataset.id=id
+  card.className='ballotCard'
+  card.innerHTML='<img alt=""><span class="pickTag"></span><strong></strong><span class="voteRule"></span><span class="voters"></span>'
+  card.querySelector('img').src=arena.image
+  card.querySelector('strong').textContent=arena.name
+  card.querySelector('.voteRule').textContent=voteDetails[id]
+  card.onclick=()=>{if(room?.vote&&!room.vote.winner)send('vote',{arena:id})}
+  voteCards.set(id,card)
+  $('ballotCards').append(card)
+}
+function hideVote(){
+  clearInterval(voteTimer)
+  show('ballot',false)
+}
+function renderVote(r){
+  const {choices,remaining,winner}=r.vote
+  const first=$('ballot').hidden
+  picker.close()
+  for(const id of ['home','homeArena','lobby','results','party','arena'])show(id,false)
+  document.querySelector('header').hidden=true
+  show('hero',true)
+  show('ballot',true)
+  state=null
+  stopMusic()
+  const offline=r.list.some(p=>p.online===false)
+  const total=Object.keys(choices).length
+  $('voteTitle').textContent=winner?arenas[winner].name+' wins!':'Vote for an arena'
+  $('voteStatus').textContent=offline?'Waiting for a player to reconnect…':winner?'Get ready to paint!':total+' / '+r.list.length+' voted'
+  $('voteHelp').textContent=winner?'2 minutes • Most ground wins':choices[r.id]?'Vote saved! Tap another arena to switch.':'Pick your favorite. Ties are decided at random.'
+  for(const [id,card] of voteCards){
+    const voters=r.list.filter(p=>choices[p.id]===id)
+    const mine=choices[r.id]===id
+    card.setAttribute('aria-pressed',String(mine))
+    card.disabled=!!winner
+    card.classList.toggle('picked',winner?winner===id:mine)
+    const badge=card.querySelector('.pickTag')
+    badge.textContent=winner===id?'★ WINNER':mine?'✓ YOUR VOTE':''
+    const bar=card.querySelector('.voters')
+    const dots=voters.map(p=>{
+      const dot=document.createElement('i')
+      dot.style.background=ink[p.id]
+      dot.textContent=String.fromCodePoint(p.name.codePointAt(0)||63).toUpperCase()
+      dot.title=p.id===r.id?'You':p.name
+      return dot
+    })
+    const count=document.createElement('b')
+    count.textContent=voters.length+(voters.length===1?' vote':' votes')
+    bar.replaceChildren(...dots,count)
+    card.setAttribute('aria-label',arenas[id].name+', '+count.textContent)
+  }
+  clearInterval(voteTimer)
+  const until=performance.now()+remaining
+  function updateClock(){
+    const left=Math.max(0,until-performance.now())
+    $('voteClock').textContent=winner?'★':Math.ceil(left/1000)+'s'
+    $('voteTime').style.setProperty('--left',winner?'100%':100*left/r.vote.windowMs+'%')
+  }
+  updateClock()
+  voteTimer=setInterval(updateClock,100)
+  if(first)$('voteTitle').focus({preventScroll:true})
+}
 function lobby(r){
   room=r
+  if(r.vote)return renderVote(r)
+  hideVote()
   if(platform){
     show('home',false)
     show('party',!r.playing)
@@ -237,7 +309,7 @@ function lobby(r){
     if(!r.playing){
       const online=r.list.filter(p=>p.online).length
       partyStatus('Waiting for players · '+online+'/'+r.list.length,
-        arenas[r.arena].name+' · The match starts automatically. Tap here to enable sound and controls.')
+        'Arena voting begins when everyone joins. Tap here to enable sound and controls.')
       $('partyList').replaceChildren(...r.list.map(p=>row(p,p.online?'Ready':'Joining…')))
     }
     return
@@ -253,7 +325,9 @@ function lobby(r){
   $('roster').replaceChildren(...r.list.map((p,i)=>row(p,(i?'':'★ ')+names[p.id])))
   $('fill').checked=r.fill;$('fill').disabled=!host()
   $('start').disabled=!host()
-  $('start').textContent=host()?'Start Game  •  '+r.list.length+'/6':'Waiting for host…'
+  const multi=r.list.length>1
+  $('start').textContent=host()?(multi?'Start Vote':'Start Game')+'  •  '+r.list.length+'/6':'Waiting for host…'
+  $('again').textContent=multi?'Vote & Play Again':'Play Again'
 }
 function results(){
   $('confirm').close()
@@ -263,6 +337,7 @@ function results(){
   $('winnerTitle').textContent=winners.length>1?'🏆 Winners':'🏆 Winner'
   $('winner').textContent=winners.map(p=>p.name).join(' + ')
   $('ranking').replaceChildren(...rank.map(p=>row(p,(p.bot?'BOT  ·  ':'')+pct(p))))
+  if(!platform)$('again').textContent=room.list.length>1?'Vote & Play Again':'Play Again'
   $('again').disabled=!host();$('again').textContent=host()?'Play Again':'Waiting for rematch…'
   show('back',host())
 }
@@ -314,10 +389,10 @@ function game(s){
   for(const e of s.events||[])if(e.type==='blocked'&&e.id===room.id)toast('Everyone is shielded. Try again soon.')
   const sec=Math.ceil(s.tick<0?-s.tick/hz:duration-s.tick/hz)
   if(lastTime!==sec){
-    if(s.tick<0||sec<=5||sec===60)tone(sec===60?930:520)
+    if(s.tick<0||sec<=5||sec===duration)tone(sec===duration?930:520)
     lastTime=sec
-    $('clock').textContent=s.tick<=0?'1:00':'0:'+String(sec).padStart(2,'0')
-    if(sec===60&&s.tick>0)$('clock').textContent='1:00'
+    const remaining=s.tick<0?duration:sec
+    $('clock').textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')
     $('clock').style.background=s.tick>0&&sec<=10?'#e22a48':''
   }
   if(s.tick<=18||$('count').textContent)$('count').textContent=s.tick<0?sec:s.tick<18?'GO!':''

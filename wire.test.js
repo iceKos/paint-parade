@@ -70,7 +70,7 @@ test('a slow socket skips obsolete frames then gets cumulative paint and forced 
   step()
   assert.deepEqual(slow.board,fast.board)
   slow.bufferedAmount=40000
-  m.tick=1799
+  m.tick=3599
   step()
   assert(slow.last.done)
   assert.deepEqual(slow.board,fast.board)

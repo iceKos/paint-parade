@@ -9,6 +9,7 @@ import {protocol,decodeMove} from './web/wire.js'
 import {broadcast} from './broadcast.js'
 import {configure,allowedOrigin} from './naka/config.js'
 import {NakaRooms} from './naka/rooms.js'
+import {openVote,castVote,ballot,advanceVote} from './vote.js'
 import {Match} from './match.js'
 import {names,hz,arenas} from './web/rules.js'
 
@@ -81,7 +82,7 @@ const send=(ws,msg)=>{if(ws.readyState===1)ws.send(JSON.stringify(msg))}
 const error=(ws,message)=>send(ws,{type:'error',message})
 function info(r){
   const list=r.clients.map(({id,name})=>({id,name}))
-  for(const w of r.clients)send(w,{type:'room',id:w.id,code:r.code,base,list,arena:r.arena,fill:r.fill,playing:!!r.match})
+  for(const w of r.clients)send(w,{type:'room',id:w.id,code:r.code,base,list,vote:ballot(r),arena:r.arena,fill:r.fill,playing:!!r.match})
 }
 function leave(ws){
   const r=ws.room
@@ -90,6 +91,8 @@ function leave(ws){
   ws.room=null
   r.clients=r.clients.filter(c=>c!==ws)
   r.inputs.delete(ws.id)
+  if(r.vote&&!r.vote.winner)r.vote.choices.delete(ws.id)
+  if(r.vote&&!r.fill&&r.clients.length<2)r.vote=null
   const c=r.match?.cars.find(p=>p.id===ws.id)
   if(c)c.bot=true
   if(!r.clients.length)rooms.delete(r.code)
@@ -131,7 +134,7 @@ wss.on('connection',(ws,req)=>{
       }else if(m.type==='join'){
         r=rooms.get(String(m.code))
         if(!r)return error(ws,'Room not found. Check the code and try again.')
-        if(r.match)return error(ws,'Match in progress. Try again when the host returns to the lobby.')
+        if(r.match||r.vote)return error(ws,'Match in progress. Try again when the host returns to the lobby.')
         if(r.clients.length>=6)return error(ws,'This room is full.')
       }else return
       ws.room=r
@@ -140,6 +143,13 @@ wss.on('connection',(ws,req)=>{
       r.clients.push(ws)
       if(m.type==='create'&&m.quick)start(r)
       else info(r)
+      return
+    }
+    if(r.vote){
+      if(m.type==='vote'&&castVote(r,ws,m.arena)){
+        if(ws.platform)naka.announce(r)
+        else info(r)
+      }
       return
     }
     if(m.type==='move'&&r.match){
@@ -155,13 +165,21 @@ wss.on('connection',(ws,req)=>{
     if(m.type==='back'&&r.done){r.match=null;r.done=false;info(r)}
     if(m.type==='start'&&(!r.match||r.done)){
       if(!r.fill&&r.clients.length<2)return error(ws,'Wait for another player or enable bots.')
-      r.done=false;start(r)
+      r.done=false
+      if(r.clients.length===1)start(r)
+      else{
+        r.match=null
+        r.inputs.clear()
+        openVote(r)
+        info(r)
+      }
     }
   })
 })
 setInterval(()=>{
   naka?.advance(Date.now())
   for(const r of rooms.values()){
+    if(r.vote&&advanceVote(r,info))start(r)
     if(!r.match||r.done)continue
     r.match.advance(r.inputs)
     const state=r.match.snapshot()

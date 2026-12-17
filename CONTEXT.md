@@ -2,7 +2,21 @@
 
 บันทึกส่งต่องาน ณ 16 ธันวาคม 2026 ใน workspace `GAME-NAKA-LITE/games/paint-parade/` ใช้ภาษาไทยคุยกับผู้ใช้
 
-**สถานะล่าสุด** มี [เกมทดลองบนเว็บและคู่มือเปิดห้อง](README.md) แล้ว ใช้ npm start ในโฟลเดอร์นี้ เล่นกับเพื่อนใน LAN 2–6 คน หรือเติมบอต 60 วินาทีต่อรอบ มีทับสี ชน บูสต์ สปริง น้ำล้างสี สรุปผลและเล่นซ้ำ เพิ่มโหมด Naka Lite พร้อมทดสอบกับ API จำลองแล้ว ยังต้องยืนยันบน UAT จริง
+## อัปเดตในเครื่อง 17 ธันวาคม 2026
+
+แข่ง 120 วินาทีเต็ม เริ่มจับเวลาหลังโหวตและนับถอยหลัง เซิร์ฟเวอร์ใช้ [vote.js](vote.js) ร่วมกันสำหรับ LAN และ Naka Lite ดูวิธีเล่นใน [README](README.md) แก้รอบลาวาให้วนแอนิเมชันเดิม 5 จุด รวม 11 ครั้งต่อรอบ ข้อมูลหน้า Admin และภาพคู่มือเดิมยังระบุ 60 วินาที ควรปรับให้ตรงเมื่อเผยแพร่เวอร์ชันนี้
+
+## สรุปปิดงาน 16 ธันวาคม 2026
+
+ปิดงานพัฒนาและเพิ่มสื่อหน้าเกมรอบนี้แล้ว ไม่มีคำสั่งให้ Publish หรือเปลี่ยนรางวัล สถานะล่าสุดที่ตรวจใน [Naka Lite Admin](https://naka-lite-admin.naka.bot/games/6b22bd5cd8e3330271f6470c) หลังบันทึกคู่มือคือ **Draft** หมวด Party แบบ Match รองรับ 2–6 คน ใช้ slug `paint-parade` อย่าสร้างรายการซ้ำ
+
+- [หน้าเกมบน Render](https://paint-parade.onrender.com/) เปิดได้จากเบราว์เซอร์และบันทึกเป็น Game address แล้ว [Render Dashboard](https://dashboard.render.com/web/srv-dchb6o2vcj2c73aht4og) แสดง deploy สำเร็จที่ `c516dba` จาก [GitHub](https://github.com/iceKos/paint-parade) ตรงกับ `main` และ `origin/main` ที่ตรวจในเครื่อง
+- [สื่อหน้าเกม](media/nakalite/) มีปกกว้าง ปกแนวตั้ง โลโก้โปร่งใส และ [ภาพเล่นจริง 4 ภาพ](media/nakalite/gallery/) ตามลำดับ Town Square, Lava Lagoon, Candy Circuit และแผ่นสปริง ตามด้วย [How to Play](media/nakalite/en/paint-parade-how-to-play-en.webp) และ [Item Guide](media/nakalite/en/paint-parade-item-guide-en.webp) ภาษาอังกฤษ 1600 × 900 รวม 6 ภาพใน Screenshots ตรวจข้อความ Game saved แล้ว สื่อใน `media/` ยังไม่ได้เข้า Git เก็บไฟล์ไว้เมื่อย้ายเครื่อง
+- [วิธีรันและตั้งค่า](README.md) ใช้ Node.js 22 ขึ้นไป รัน `npm ci` แล้ว `npm start` เปิด [localhost:5178](http://localhost:5178/) เล่น LAN หรือฝึกกับบอตได้ 120 วินาทีต่อรอบ ทุกสนามคำนวณสี 76 × 64 ช่องและคงเส้นพื้น 19 × 16 ช่อง
+- ทดสอบ `npm test` ผ่าน 39 รายการตอนปิดงาน ผ่าน LAN จำลอง 6 คน และ [การทดสอบ iframe](tools/naka-smoke.js) สองคนกับ API จำลองครบ 60 วินาที ครอบคลุมการรีโหลด กลับที่นั่ง ส่งผลซ้ำเมื่อเจอ 503 และกลับล็อบบี้
+- **ยังไม่ได้ยืนยันบน UAT จริง** หากผู้ใช้สั่งเปิดทดสอบ ให้ตรวจ [healthz](https://paint-parade.onrender.com/healthz) และสถานะ Admin ล่าสุดก่อน ตรวจว่าโฮสต์ใช้ `PLATFORM=naka` มี `NAKA_API_URL` และ `NAKA_SERVER_KEY` ของเกมนี้ โดยไม่เปิดเผยค่าคีย์ ตรวจที่เก็บคิวผลบนดิสก์ถาวร แล้วทดสอบเปิดจากปาร์ตี้และเทียบผลกับแพลตฟอร์ม การเปิด URL เกมโดยตรงทดสอบได้เฉพาะโหมดปกติ
+
+## ระบบเกมปัจจุบัน
 
 UI ทั้งหมดเป็นภาษาอังกฤษ เกมมีแรงเฉื่อย ดริฟต์ แรงกระแทกและไอเทม 8 แบบแล้ว ดูกติกาปัจจุบันใน README.md กด E หรือแตะช่องไอเทมเพื่อใช้ Space สำหรับบูสต์ เซิร์ฟเวอร์คำนวณสถานะใน match.js และ powers.js ส่ง events ผ่าน WebSocket ไปให้ web/fx.js วาดเอฟเฟกต์และสร้างเสียงด้วย Web Audio ส่วน web/render.js ใช้คลิป Drive, TurnLeft, TurnRight, Jump และ Celebrate โดยตัดแทร็ก Root และล้อออกเพื่อควบคุมตามฟิสิกส์ พร้อมผสมสีหน้าหลังอัปเดต mixer
 
@@ -12,7 +26,7 @@ UI ทั้งหมดเป็นภาษาอังกฤษ เกมม�
 
 ## สนามและการเลือกฉาก
 
-เลือก Town Square, [Lava Lagoon](art/Paint-Parade-Lava.blend) หรือ [Candy Circuit](art/Paint-Parade-Candy.blend) ด้วยปุ่ม Choose Arena ในหน้าแรก ล็อบบี้ หรือผลการแข่งขัน UI ภาษาอังกฤษ ผู้เล่นเลือกตอนฝึกเองได้ เจ้าของห้องเป็นผู้เลือกเมื่อเล่นหลายคน server.js เก็บ arena ต่อห้องและล็อกระหว่างรอบ ดูรายละเอียดใน README และทดสอบด้วย tools/arena-check.js
+สนาม Town Square, [Lava Lagoon](art/Paint-Parade-Lava.blend) และ [Candy Circuit](art/Paint-Parade-Candy.blend) ใช้หน้าโหวตใน web/app.js ร่วมกัน ผู้เล่นจริง 2 คนขึ้นไปโหวตก่อนแข่งทุกครั้ง ห้อง LAN กด Start Vote หรือ Vote & Play Again และ Naka Lite เปิดโหวตอัตโนมัติเมื่อครบทีม โหมดฝึกหรือเล่นกับบอตคนเดียวเลือกสนามเองได้ ทดสอบข้ามรอบด้วย tools/arena-check.js
 
 สองสนามใหม่สร้างด้วย Blender 5.3 ใช้กล้องและกริดเดิม เก็บงานฉากใน art/ และเรนเดอร์ WebP สำหรับเบราว์เซอร์ใน web/ สร้างซ้ำด้วย `blender -b art/Paint-Parade-Arena.blend -P tools/arenas.py -- lava` แล้วใช้ `cwebp -q 94 art/lava.png -o web/lava.webp` เปลี่ยน lava เป็น candy สำหรับสนามขนม คำสั่งสร้างซ้ำเขียนทับไฟล์ปลายทาง กติกาใน web/rules.js และ match.js เอฟเฟกต์ใน web/render.js
 
@@ -51,10 +65,9 @@ tools/fountain.py สร้างฐาน ตัวถัง Pump ปากท�
 - แผ่นสปริงดีดให้รถข้ามช่องโดยทาสีไม่ได้ตอนลอย หัวฉีดน้ำล้างสีให้กลับเป็นพื้นว่าง มีสัญญาณเตือนก่อนทำงาน ทั้งสองอย่างอยู่ในภาพคอนเซปต์
 - ผู้เล่นทุกคนควบคุมง่ายด้วย WASD หรือจอยสัมผัส และปุ่มใช้ไอเท็ม แนวคิดคือให้รถทาสีอัตโนมัติเมื่อเคลื่อนที่ ลูกกลิ้งหมุน มีสีสะบัดและเสียงกลิ้ง
 
-### ข้อเสนอที่ยังรอทดลองเล่น
+### กติกาที่ใช้แทนแนวคิดเดิม
 
-- เคยเสนอ 90 วินาทีต่อรอบ 3 รอบต่อแมตช์ รวมประมาณ 5 นาที ให้คะแนนแมตช์ตามอันดับแต่ละรอบ และเพิ่มความถี่ไอเท็มช่วง 15 วินาทีสุดท้าย ยังต้องตัดสินตารางคะแนน การเสมอ และการนับพื้นที่เมื่อหลายคนทาช่องเดียวกันพร้อมกัน
-- เคยเสนอให้ทั้ง 6 ตัวมีสมรรถนะเท่ากัน และลองไอเท็มลูกกลิ้งกว้าง 3 เท่า 5 วินาที, เร่ง 80% 4 วินาที, ล้างสี, สาดสี, สบู่ลื่น, ขโมยสี, กลับทิศควบคุม 3 วินาที และล็อกพื้นที่ชั่วคราว ยังไม่มีการเลือกชุดสุดท้ายหรือทดสอบสมดุล
+ใช้รอบเดียว 120 วินาที ใครครองพื้นที่สีมากที่สุดเมื่อหมดเวลาชนะ คะแนนเท่ากันได้อันดับร่วม ดูไอเทม 8 ชนิดใน [rules.js](web/rules.js) และกลไกจริงใน [powers.js](powers.js) แนวคิด 90 วินาที 3 รอบเป็นข้อมูลเก่า
 
 ## ไฟล์ที่ใช้ต่อ
 
@@ -97,18 +110,18 @@ tools/fountain.py สร้างฐาน ตัวถัง Pump ปากท�
 - ใน Blender มี `Grip_IK.L` และ `Grip_IK.R` คุมมือที่แฮนด์ กระดูก `Roller`, `Wheel.L`, `Wheel.R` หมุนแกน X ในพื้นที่ของกระดูก รัศมีลูกกลิ้ง 0.5 และล้อหลัง 0.285 หน่วยโมเดล คลิปใน GLB มีการเคลื่อนไหวที่คำนวณจาก IK แล้ว
 - ใบหน้าเป็นเมชแยกชื่อ `<ชื่อ>_Face` เช่น `Poppy_Face` ใน GLB อยู่ใต้กระดูก `Head` ใช้ vertex colors ทั้งตัวและหน้า ถ้าโหลดเฉพาะ SkinnedMesh จะขาดใบหน้า
 - Shape Keys 12 ตัวต่อคน ได้แก่ `Blink.L`, `Blink.R`, `Joy.L`, `Joy.R`, `LookLeft`, `LookRight`, `LookUp`, `LookDown`, `BrowRaise`, `Focus`, `Laugh`, `Amazed` น้ำหนักอยู่ในคลิปเดิม หากต้องการควบคุมสีหน้าจากเหตุการณ์ในเกม ให้ผสมค่าน้ำหนักหลัง `mixer.update()` หรือแยกแทร็กใบหน้าเพื่อหลีกเลี่ยงการเขียนทับ
-- ตรวจแล้วว่า Blender เปิดไฟล์และประเมินคีย์ใบหน้าได้ และ Three.js โหลด GLB ทั้ง 6 ไฟล์ เล่นครบ 30 คลิป ตรวจน้ำหนักสีหน้าและการกลับสู่ท่าเริ่มต้นแล้ว ยังไม่ได้วัด FPS ในสนามจริงหรือบนมือถือ
+- ตรวจแล้วว่า Blender เปิดไฟล์และประเมินคีย์ใบหน้าได้ และ Three.js โหลด GLB ทั้ง 6 ไฟล์ เล่นครบ 30 คลิป ตรวจน้ำหนักสีหน้าและการกลับสู่ท่าเริ่มต้นแล้ว วัด FPS ด้วยการเล่นซ้ำใน Chrome บนเดสก์ท็อปแล้ว ยังไม่ได้วัดบนมือถือจริง
 - งานรอบก่อนประกอบคลิปและ morph targets ลง GLB ด้วยสคริปต์เฉพาะกิจ สคริปต์อยู่ในพื้นที่ชั่วคราวของเครื่องและอาจหายได้ การส่งออกใหม่จาก Blender ควรทำลงไฟล์ทดลองก่อน แล้วตรวจใน Three.js ว่ามี 5 คลิปต่อคน ใบหน้าติดตามหัวครบ และแต่ละคลิปมีแทร็กน้ำหนักใบหน้าควบคู่กับกระดูก
 
 ## จุดเริ่มต้นสำหรับงานต่อไป
 
 ทดสอบบนอุปกรณ์จริงใน LAN โดยเฉพาะการบังคับบนมือถือและ FPS แล้วปรับความแรงบูสต์และบอตตามผลเล่นจริง การทดสอบที่ทำแล้วใช้เบราว์เซอร์บนเครื่องเดียวและ WebSocket จำลองหลายคน ดูคำสั่งใน README
 
-ใน workspace นี้เกมอื่นเป็น Git repo แยกกัน ให้ทำงานในโฟลเดอร์เกมที่เกี่ยวข้อง เอกสารกลางเก่ากว่าโปรเจกต์นี้และกล่าวถึง Market Dash เป็นหลัก
+ใน workspace นี้เกมอื่นเป็น Git repo แยกกัน ให้ทำงานในโฟลเดอร์เกมที่เกี่ยวข้อง
 
 - [บริบท workspace](../../CONTEXT.md) และ [Market Dash](../shopping-cart-chaos/README.md) มีตัวอย่างห้องหลายคน การควบคุมมือถือ และเซิร์ฟเวอร์ Node.js + WebSocket
 - [Putt Pocket](../putt-pocket/README.md) ใช้ Three.js, TypeScript และ Vite มี [คู่มือเชื่อมแพลตฟอร์ม](../putt-pocket/docs/game-integration-guide.md) และ [Game Kit](../putt-pocket/docs/game-kit/README.md) สำหรับตรวจ launch token ฝั่งเซิร์ฟเวอร์ รับ roster ส่งอันดับและคะแนน และสื่อสารกับ iframe
-- [Naka Lite UAT](https://naka-lite-frontend.naka.bot/) เป็นเว็บฝั่งผู้เล่นที่ผู้ใช้ระบุ [Game Cloud](../../game-cloud/README.md) เป็นระบบ deploy ภายใน ยังไม่มีข้อมูลยืนยันการลงทะเบียนหรือ deploy Paint Parade บน UAT
+- [Naka Lite UAT](https://naka-lite-frontend.naka.bot/) เป็นเว็บฝั่งผู้เล่นที่ผู้ใช้ระบุ [Game Cloud](../../game-cloud/README.md) เป็นระบบ deploy ภายใน ส่วน Paint Parade ใช้ Render ตามลิงก์ด้านบน
 
 ### Lava Lagoon eruption
 [Editable Blender timeline](art/Lava-Eruption.blend) · [Preview](art/Lava-Eruption.gif) · [Gameplay](art/Lava-Gameplay.mp4)
@@ -148,4 +161,4 @@ broadcast.js skips intermediate sends on a backed-up socket and computes its nex
 On a running local server use node tools/network-check.js to compare one JSON and five binary players for 180 live ticks. The reported bytes exclude framing and transport overhead. node tools/room-check.js tests binary rematches, node tools/six-check.js tests legacy compatibility. The network-check --legacy flag uses JSON for all six.
 
 ### Naka Lite
-Use the [game spec](docs/GAME-SPEC.md) and README for setup. The platform channel uses the existing binary protocol at ./ws/naka. Room codes remain isolated on the standalone channel. Server code is under naka/, adapted from the workspace Game Kit. Test with npm test and tools/naka-smoke.js. Public hosting, key provisioning and a real UAT launch remain separate from local testing.
+Use the [game spec](docs/GAME-SPEC.md) and README for setup. The platform channel uses the existing binary protocol at ./ws/naka. Room codes remain isolated on the standalone channel. Server code is under naka/, adapted from the workspace Game Kit. Test with npm test and tools/naka-smoke.js. The Render host and Admin draft exist. Confirm live configuration and real UAT results separately. Platform sessions use a server-managed vote, wait up to 90 seconds for the full roster, allow 30 seconds to reconnect and never fill seats with bots.

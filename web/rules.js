@@ -26,7 +26,7 @@ function beneath(tiles){
 }
 export const wetTiles=floorTiles.filter(({x,y})=>Math.hypot(x-7,y+.5)<2.25)
 export const wet=beneath(wetTiles)
-export const duration=60, hz=30
+export const duration=120, hz=30
 
 export const items={
   mega:['Mega Roller','🌈','Paint a triple-width trail for 5s.'],
@@ -45,7 +45,7 @@ export const arenas={
   candy:{name:'Candy Circuit',image:'candy.webp',rule:'Cross a candy strip for a free burst of speed and a wider trail.'}
 }
 export const candyPads=[[-6,1.5],[6,-1.5],[0,-4.5],[3,5.5]]
-export const vents=[[-6,1.5],[5,-3.5],[-4,5.5],[6,3.5],[0,-4.5],[-7,-3.5]]
+export const vents=[[-6,1.5],[5,-3.5],[-4,5.5],[6,3.5],[0,-4.5]]
 const blasts=vents.map(([x,y])=>{
   const tiles=floorTiles.filter(t=>Math.hypot(t.x-x,t.y-y)<=2)
   return {x,y,tiles,cells:beneath(tiles)}
@@ -56,5 +56,7 @@ export function eruption(tick){
   if(index<0||(index+1)*cycle>=duration*hz)return null
   const age=(tick-(index+1)*cycle)/hz
   if(age>.95)return null
-  return {index,age,...blasts[index%blasts.length]}
+  // Repeat the five authored Blender trajectories, including in minute two.
+  const clip=index%blasts.length
+  return {index:clip,age,...blasts[clip]}
 }

@@ -1,4 +1,4 @@
-import {items,colors,ink,hz} from './rules.js'
+import {items,colors,ink,hz,duration} from './rules.js'
 const tau=Math.PI*2
 const field=document.querySelector('#field')
 const lowMotion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -53,8 +53,8 @@ function spray(ctx){
 }
 export function receive(s,me,ctx){
   if(ctx&&s.arena==='square'&&s.tick%(15*hz)===Math.round(12.6*hz))spray(ctx)
-  if(ctx&&s.arena==='lava'&&s.tick>0&&s.tick<50*hz&&s.tick%(10*hz)===8.8*hz)cue(ctx,'launch',.073)
-  if(ctx&&s.arena==='lava'&&s.tick>0&&s.tick<60*hz&&s.tick%(10*hz)===0)cue(ctx,'bomb',.085)
+  if(ctx&&s.arena==='lava'&&s.tick>0&&s.tick<(duration-10)*hz&&s.tick%(10*hz)===8.8*hz)cue(ctx,'launch',.073)
+  if(ctx&&s.arena==='lava'&&s.tick>0&&s.tick<duration*hz&&s.tick%(10*hz)===0)cue(ctx,'bomb',.085)
   if(s.tick<0){bursts=[];shake=0;skids=[];lastTick=-1;field.style.transform='';return}
   for(const e of s.events||[]){
     const local=e.id===me||e.target===me||e.source===me

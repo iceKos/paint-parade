@@ -16,13 +16,16 @@ for(let i=1;i<7;i++){
 const six=peers.slice(0,6)
 const games=six.map(ws=>new Promise(resolve=>ws.on('message',msg=>{
   const s=JSON.parse(msg)
+  if(s.vote&&!s.vote.choices[s.id])ws.send(JSON.stringify({type:'vote',arena:s.id<4?'candy':'lava'}))
+  if(s.tick===-80)ws.send(JSON.stringify({type:'move',x:1,y:0}))
   if(s.tick===15)resolve(s)
 })))
 host.send(JSON.stringify({type:'start'}))
-for(const ws of six)ws.send(JSON.stringify({type:'move',x:1,y:0}))
+
 const results=await Promise.all(games)
 for(const r of results){
   assert.deepEqual(r,results[0])
+  assert.equal(r.arena,'candy')
   assert.equal(r.cars.length,6)
   assert(r.cars.every(p=>!p.bot&&p.score>0))
 }
